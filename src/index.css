@@ -4,43 +4,222 @@
 
 body {
   margin: 0;
-  background: #f1f5f9;
+  background: radial-gradient(circle at top left, #eff6ff 0%, #eef2f6 45%, #e2e8f0 100%);
   color: #1e293b;
-  font-family: Arial, sans-serif;
+  font-family: "Segoe UI", Arial, sans-serif;
+  line-height: 1.55;
+  min-height: 100vh;
 }
 
 .header {
-  background: #2563eb;
-  color: white;
+  background: linear-gradient(135deg, #1e40af 0%, #2563eb 55%, #3b82f6 100%);
+  color: #ffffff;
   text-align: center;
-  padding: 22px;
+  padding: 28px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 24px rgba(30, 64, 175, 0.18);
 }
 
 .header h1 {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
 }
 
 .header p {
   margin: 0;
+  font-size: 14px;
+  color: #dbeafe;
 }
 
 .page {
-  max-width: 760px;
-  margin: 25px auto;
+  max-width: 780px;
+  margin: 26px auto;
   padding: 0 16px;
-  min-height: 65vh;
+  min-height: 68vh;
+}
+
+/* Form đăng bài */
+.post-form-card {
+  background: #ffffff;
+  border: 1px solid #dbe2ea;
+  border-top: 4px solid #2563eb;
+  border-radius: 14px;
+  padding: 22px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.post-form-card:hover {
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09);
+}
+
+.form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.form-header h2 {
+  margin: 0;
+  font-size: 18px;
+  color: #0f172a;
+}
+
+.form-hint {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 180px;
+  gap: 14px;
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 6px;
+}
+
+.label-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.label-bar label {
+  margin-bottom: 0;
+}
+
+.char-counter {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #64748b;
+  background: #f1f5f9;
+  padding: 2px 8px;
+  border-radius: 6px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.char-counter.char-over {
+  color: #b91c1c;
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+}
+
+input[type="text"],
+select,
+textarea {
+  width: 100%;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #0f172a;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+input[type="text"]:hover,
+select:hover,
+textarea:hover {
+  border-color: #94a3b8;
+}
+
+input[type="text"]:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 82px;
+}
+
+.input-error {
+  border-color: #dc2626 !important;
+  background: #fef2f2 !important;
+}
+
+.input-error:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16) !important;
+}
+
+.error-text {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #dc2626;
+  animation: fadeSlideIn 0.2s ease;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-submit {
+  min-width: 144px;
+}
+
+/* Thanh điều khiển bảng tin */
+.toolbar {
+  margin-top: 18px;
+  display: flex;
+  justify-content: flex-start;
 }
 
 .feed {
-  margin-top: 18px;
+  margin-top: 16px;
+  animation: fadeSlideIn 0.28s ease;
 }
 
+.feed h2 {
+  font-size: 19px;
+  margin: 0 0 12px;
+  color: #0f172a;
+}
+
+/* Thẻ bài viết */
 .post-card {
-  background: white;
-  border-radius: 12px;
-  padding: 18px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 18px 20px;
   margin: 14px 0;
-  box-shadow: 0 2px 8px #0001;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  animation: fadeSlideIn 0.28s ease;
+}
+
+.post-card:hover {
+  transform: translateY(-3px);
+  border-color: #cbd5e1;
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
 }
 
 .post-meta,
@@ -51,26 +230,110 @@ body {
   gap: 12px;
 }
 
+.post-author-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.post-topic {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 2px 9px;
+  border-radius: 999px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.post-card:hover .post-topic {
+  background: #dbeafe;
+}
+
 .post-meta span {
   color: #64748b;
   font-size: 13px;
 }
 
+.post-card p {
+  margin: 12px 0 16px;
+  color: #1e293b;
+  word-break: break-word;
+}
+
+.post-actions span {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #475569;
+}
+
+/* Nút bấm và hiệu ứng */
 button {
-  background: #2563eb;
-  color: white;
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  color: #ffffff;
   border: 0;
-  border-radius: 8px;
-  padding: 10px 15px;
+  border-radius: 9px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+  transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease, background 0.2s ease;
 }
 
 button:hover {
-  background: #1d4ed8;
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
+}
+
+button:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.2);
+}
+
+button.btn-liked {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+  box-shadow: 0 3px 8px rgba(185, 28, 28, 0.12);
+}
+
+button.btn-liked:hover {
+  background: #fecaca;
+  filter: none;
+  box-shadow: 0 5px 12px rgba(185, 28, 28, 0.18);
 }
 
 .footer {
   text-align: center;
   padding: 20px;
+  margin-top: 36px;
   background: #e2e8f0;
+  border-top: 1px solid #cbd5e1;
+  color: #334155;
+  font-size: 13.5px;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .header h1 {
+    font-size: 24px;
+  }
 }
