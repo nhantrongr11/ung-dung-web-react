@@ -2,27 +2,31 @@ import { useState } from "react";
 import { sanitizeText } from "../utils/sanitizeText";
 
 const MAX_CONTENT_LENGTH = 250;
-const TOPICS = ["React", "JavaScript", "CSS", "UI/UX", "Học tập"];
+const TOPICS = ["Học tập", "Công nghệ", "Chia sẻ", "React", "UI/UX"];
 
 function PostForm({ onAddPost }) {
   const [author, setAuthor] = useState("");
-  const [topic, setTopic] = useState("React");
+  const [topic, setTopic] = useState("Học tập");
   const [content, setContent] = useState("");
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
+    if (submitting) return;
 
     const cleanAuthor = sanitizeText(author);
     const cleanContent = sanitizeText(content);
     const nextErrors = {};
 
     if (!cleanAuthor) {
-      nextErrors.author = "Vui lòng nhập tên người đăng (không được để trống hoặc toàn dấu cách).";
+      nextErrors.author =
+        "Vui lòng nhập tên người đăng (không được để trống hoặc toàn dấu cách).";
     }
 
     if (!cleanContent) {
-      nextErrors.content = "Vui lòng nhập nội dung bài viết (không được để trống hoặc toàn dấu cách).";
+      nextErrors.content =
+        "Vui lòng nhập nội dung bài viết (không được để trống hoặc toàn dấu cách).";
     } else if (cleanContent.length > MAX_CONTENT_LENGTH) {
       nextErrors.content = `Nội dung vượt quá giới hạn tối đa ${MAX_CONTENT_LENGTH} ký tự (hiện có ${cleanContent.length}/${MAX_CONTENT_LENGTH}).`;
     }
@@ -32,16 +36,24 @@ function PostForm({ onAddPost }) {
       return;
     }
 
-    onAddPost({
-      author: cleanAuthor,
-      topic,
-      content: cleanContent,
-    });
+    try {
+      setSubmitting(true);
 
-    setAuthor("");
-    setTopic("React");
-    setContent("");
-    setErrors({});
+      await onAddPost({
+        author: cleanAuthor,
+        topic,
+        content: cleanContent,
+      });
+
+      setAuthor("");
+      setTopic("Học tập");
+      setContent("");
+      setErrors({});
+    } catch {
+      // Lỗi đã được App hiển thị qua sendError; giữ nguyên input để người dùng thử lại
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   const isOverLimit = content.length > MAX_CONTENT_LENGTH;
@@ -62,6 +74,7 @@ function PostForm({ onAddPost }) {
               type="text"
               placeholder="Ví dụ: Nguyễn Văn An"
               value={author}
+              disabled={submitting}
               onChange={(e) => {
                 setAuthor(e.target.value);
                 if (errors.author) {
@@ -78,6 +91,7 @@ function PostForm({ onAddPost }) {
             <select
               id="post-topic"
               value={topic}
+              disabled={submitting}
               onChange={(e) => setTopic(e.target.value)}
             >
               {TOPICS.map((item) => (
@@ -101,6 +115,7 @@ function PostForm({ onAddPost }) {
             rows="3"
             placeholder="Chia sẻ suy nghĩ của bạn..."
             value={content}
+            disabled={submitting}
             onChange={(e) => {
               setContent(e.target.value);
               if (errors.content) {
@@ -113,8 +128,8 @@ function PostForm({ onAddPost }) {
         </div>
 
         <div className="form-actions">
-          <button type="submit" className="btn-submit">
-            Đăng bài
+          <button type="submit" className="btn-submit" disabled={submitting}>
+            {submitting ? "Đang gửi..." : "Đăng bài"}
           </button>
         </div>
       </form>

@@ -2,46 +2,47 @@ export const initialPosts = [
   {
     id: 1,
     author: "Nguyễn Minh Anh",
-    topic: "React",
+    topic: "Công nghệ",
     time: "08:30",
     content: "Hôm nay bắt đầu học React!",
     likes: 4,
-    liked: false
+    liked: false,
   },
   {
     id: 2,
     author: "Trần Quốc Bảo",
     topic: "Học tập",
     time: "09:15",
-    content: "Mình vừa tạo Component đầu tiên.",
+    content:
+      "Mình vừa tạo Component đầu tiên và thử tách nhỏ giao diện thành Header, Footer, NewsFeed và PostCard để dễ quản lý state cũng như quan sát chu kỳ render khi dữ liệu thay đổi.",
     likes: 7,
-    liked: false
+    liked: false,
   },
   {
     id: 3,
     author: "Lê Hoài Nam",
-    topic: "UI/UX",
+    topic: "Chia sẻ",
     time: "10:00",
     content: "Props giúp tái sử dụng giao diện.",
     likes: 2,
-    liked: false
+    liked: false,
   },
   {
     id: 4,
     author: "Phạm Thu Hà",
-    topic: "JavaScript",
+    topic: "Công nghệ",
     time: "11:20",
     content: "State thay đổi, giao diện cập nhật.",
     likes: 9,
-    liked: false
+    liked: false,
   },
   {
     id: 5,
     author: "Võ Gia Huy",
-    topic: "React",
+    topic: "Học tập",
     time: "13:45",
     content: "Cùng xây dựng Letters Social Mini!",
     likes: 3,
-    liked: false
-  }
+    liked: false,
+  },
 ];
