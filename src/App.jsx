@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Header from "./components/Header";
 import PostForm from "./components/PostForm";
 import NewsFeed from "./components/NewsFeed";
@@ -24,6 +24,10 @@ function App() {
   const [sendError, setSendError] = useState("");
 
   const reloadControllerRef = useRef(null);
+
+  const [showMap, setShowMap] = useState(false);
+  const [selectedLocation, setSelectedLocation] = useState(null);
+  const [attachedLocation, setAttachedLocation] = useState(null);
 
   const fetchAndMergeApiPosts = useCallback(async (signal, isReload = false) => {
     try {
@@ -87,6 +91,12 @@ function App() {
     document.title = `Letters Social Mini - ${posts.length} bài viết`;
   }, [posts.length]);
 
+  useEffect(() => {
+    return () => {
+      reloadControllerRef.current?.abort();
+    };
+  }, []);
+
   function handleReloadApi() {
     reloadControllerRef.current?.abort();
     const controller = new AbortController();
@@ -137,21 +147,20 @@ function App() {
     );
   }
 
-    function handleDeleteComment(postId, commentId) {
+  function handleDeleteComment(postId, commentId) {
     setPosts((current) =>
       current.map((post) =>
         post.id === postId
           ? {
-              ...post,
-              comments: (post.comments || []).filter(
-                (comment) => comment.id !== commentId
-              ),
-            }
+            ...post,
+            comments: (post.comments || []).filter(
+              (comment) => comment.id !== commentId
+            ),
+          }
           : post
       )
     );
   }
-
 
   async function handleAddPost(newPost) {
     try {
@@ -174,9 +183,10 @@ function App() {
         liked: false,
         comments: [],
         source: "local",
+        ...(attachedLocation ? { location: attachedLocation } : {}),
       };
-
       setPosts((current) => [localPost, ...current]);
+      setAttachedLocation(null);
       setShowForm(false);
       setShowFeed(true);
       setSelectedTopic("Tất cả");
@@ -200,6 +210,19 @@ function App() {
       (!likedOnly || post.liked)
   );
 
+  // Bảng xếp hạng Top người có nhiều lượt thích nhất (gộp theo tác giả)
+  const topAuthors = useMemo(() => {
+    const map = new Map();
+    posts.forEach((post) => {
+      const currentLikes = map.get(post.author) || 0;
+      map.set(post.author, currentLikes + (post.likes || 0));
+    });
+    return Array.from(map.entries())
+      .map(([author, totalLikes]) => ({ author, totalLikes }))
+      .sort((a, b) => b.totalLikes - a.totalLikes)
+      .slice(0, 5);
+  }, [posts]);
+
   const hasActiveFilter = selectedTopic !== "Tất cả" || likedOnly;
   const localCount = posts.filter((post) => post.source !== "api").length;
   const apiCount = posts.filter((post) => post.source === "api").length;
@@ -207,95 +230,161 @@ function App() {
   return (
     <>
       <Header />
-      <main className="page">
-        <div className="toolbar">
-          <button type="button" onClick={() => setShowForm((v) => !v)}>
-            {showForm ? "Đóng biểu mẫu" : "Tạo bài viết"}
-          </button>
-          <button type="button" onClick={() => setShowFeed((v) => !v)}>
-            {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
-          </button>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={handleReloadApi}
-            disabled={loading || reloading}
-          >
-            {reloading ? "Đang tải lại API..." : "Tải lại từ API"}
-          </button>
+      <main className="page app-layout">
+        {/* Cột trái: Form đăng bài + Bảng tin */}
+        <div className="main-column">
+          {showForm && (
+            <div className="form-drawer">
+              {sending && <p role="status">Đang gửi bài viết...</p>}
+              {sendError && (
+                <p className="error-text" role="alert">
+                  {sendError}
+                </p>
+              )}
+              {attachedLocation && (
+                <div className="location-badge">
+                  <span>
+                    Đang đính kèm vị trí: {attachedLocation.lat.toFixed(5)},{" "}
+                    {attachedLocation.lng.toFixed(5)}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={() => setAttachedLocation(null)}
+                  >
+                    Bỏ
+                  </button>
+                </div>
+              )}
+              <PostForm onAddPost={handleAddPost} />
+            </div>
+          )}
+
+          {loading && <p role="status">Đang tải bài viết từ API...</p>}
+          {error && (
+            <p className="error-text" role="alert">
+              {error}. Đang dùng dữ liệu mẫu.
+            </p>
+          )}
+          {showFeed && (
+            <NewsFeed
+              posts={filteredPosts}
+              onLike={handleLike}
+              onAddComment={handleAddComment}
+              onDeleteComment={handleDeleteComment}
+            />
+          )}
         </div>
 
-        {showForm && (
-          <div className="form-drawer">
-            {sending && <p role="status">Đang gửi bài viết...</p>}
-            {sendError && (
-              <p className="error-text" role="alert">
-                {sendError}
-              </p>
-            )}
-            <PostForm onAddPost={handleAddPost} />
-          </div>
-        )}
-
-        <section className="filter-bar" aria-label="Bộ lọc bảng tin">
-          <div className="filter-controls">
-            <label htmlFor="topic-filter">Chủ đề:</label>
-            <select
-              id="topic-filter"
-              value={selectedTopic}
-              onChange={(e) => setSelectedTopic(e.target.value)}
-            >
-              {TOPICS.map((topic) => (
-                <option key={topic} value={topic}>
-                  {topic}
-                </option>
+        {/* Cột phải: Top Like + Bảng tiện ích */}
+        <aside className="sidebar-column" aria-label="Bảng xếp hạng và tiện ích">
+          <section className="side-card">
+            <h3>Top nhiều like nhất</h3>
+            <ul className="top-authors-list">
+              {topAuthors.map((item, index) => (
+                <li key={item.author} className="top-author-item">
+                  <span>
+                    <strong>#{index + 1}</strong> {item.author}
+                  </span>
+                  <span className="like-pill">♥ {item.totalLikes}</span>
+                </li>
               ))}
-            </select>
+            </ul>
+          </section>
 
-            <label className="checkbox-label">
-              <input
-                type="checkbox"
-                checked={likedOnly}
-                onChange={(e) => setLikedOnly(e.target.checked)}
-              />
-              Chỉ xem bài đã thích
-            </label>
-          </div>
-
-          <div className="filter-meta">
-            <span>
-              Đang hiển thị {filteredPosts.length}/{posts.length} bài viết
-            </span>
-            {localCount > 0 && <span>Cục bộ: {localCount}</span>}
-            {apiCount > 0 && <span>API: {apiCount}</span>}
-            {hasActiveFilter && (
+          <section className="side-card">
+            <h3>Tiện ích</h3>
+            <div className="utility-actions">
+              <button type="button" onClick={() => setShowForm((v) => !v)}>
+                {showForm ? "Đóng biểu mẫu" : "Tạo bài viết"}
+              </button>
+              <button type="button" onClick={() => setShowFeed((v) => !v)}>
+                {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
+              </button>
               <button
                 type="button"
                 className="btn-secondary"
-                onClick={handleClearFilters}
+                onClick={handleReloadApi}
+                disabled={loading || reloading}
               >
-                Xóa bộ lọc
+                {reloading ? "Đang tải lại API..." : "Tải lại từ API"}
               </button>
-            )}
-          </div>
-        </section>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowMap((v) => {
+                    const next = !v;
+                    if (next) {
+                      setTimeout(() => {
+                        document.querySelector(".footer")?.scrollIntoView({ behavior: "smooth" });
+                      }, 50);
+                    }
+                    return next;
+                  });
+                }}
+              >
+                {showMap ? "Ẩn bản đồ" : "Hiện bản đồ"}
+              </button>
 
-        {loading && <p role="status">Đang tải bài viết từ API...</p>}
-        {error && (
-          <p className="error-text" role="alert">
-            {error}. Đang dùng dữ liệu mẫu.
-          </p>
-        )}
-        {showFeed && (
-          <NewsFeed
-            posts={filteredPosts}
-            onLike={handleLike}
-            onAddComment={handleAddComment}
-            onDeleteComment={handleDeleteComment}
-          />
-        )}
+            </div>
+
+            <div className="utility-filters">
+              <label htmlFor="topic-filter">Chủ đề:</label>
+              <select
+                id="topic-filter"
+                value={selectedTopic}
+                onChange={(e) => setSelectedTopic(e.target.value)}
+              >
+                {TOPICS.map((topic) => (
+                  <option key={topic} value={topic}>
+                    {topic}
+                  </option>
+                ))}
+              </select>
+
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={likedOnly}
+                  onChange={(e) => setLikedOnly(e.target.checked)}
+                />
+                Chỉ xem bài đã thích
+              </label>
+
+              <div className="utility-meta">
+                <span>
+                  Hiển thị {filteredPosts.length}/{posts.length} bài viết
+                </span>
+                {localCount > 0 && <span>Cục bộ: {localCount}</span>}
+                {apiCount > 0 && <span>API: {apiCount}</span>}
+              </div>
+
+              {hasActiveFilter && (
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={handleClearFilters}
+                >
+                  Xóa bộ lọc
+                </button>
+              )}
+            </div>
+          </section>
+        </aside>
       </main>
-      <Footer />
+
+      <Footer
+        showMap={showMap}
+        selectedLocation={selectedLocation}
+        attachedLocation={attachedLocation}
+        onLocationChange={setSelectedLocation}
+        onUseLocationForPost={() => {
+          if (!selectedLocation) return;
+          setAttachedLocation(selectedLocation);
+          setShowForm(true);
+        }}
+        onClearAttachedLocation={() => setAttachedLocation(null)}
+      />
     </>
   );
 }

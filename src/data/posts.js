@@ -6,6 +6,7 @@ export const initialPosts = [
     time: "08:30",
     content: "Hôm nay bắt đầu học React!",
     likes: 4,
+    image: "https://picsum.photos/seed/react-study/900/420",
     liked: false,
   },
   {
@@ -16,6 +17,7 @@ export const initialPosts = [
     content:
       "Mình vừa tạo Component đầu tiên và thử tách nhỏ giao diện thành Header, Footer, NewsFeed và PostCard để dễ quản lý state cũng như quan sát chu kỳ render khi dữ liệu thay đổi.",
     likes: 7,
+    image: "https://picsum.photos/seed/ui-ux-lab/900/420",
     liked: false,
   },
   {
@@ -25,6 +27,7 @@ export const initialPosts = [
     time: "10:00",
     content: "Props giúp tái sử dụng giao diện.",
     likes: 2,
+    image: "https://picsum.photos/seed/react-study/900/420",
     liked: false,
   },
   {
@@ -34,6 +37,7 @@ export const initialPosts = [
     time: "11:20",
     content: "State thay đổi, giao diện cập nhật.",
     likes: 9,
+    image: "https://picsum.photos/seed/coding-desk/900/420",
     liked: false,
   },
   {
@@ -43,6 +47,7 @@ export const initialPosts = [
     time: "13:45",
     content: "Cùng xây dựng Letters Social Mini!",
     likes: 3,
+    image: "https://picsum.photos/seed/web-dev/900/420",
     liked: false,
   },
 ];

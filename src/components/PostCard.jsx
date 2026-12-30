@@ -6,6 +6,10 @@ function PostCard({ post, onLike, onAddComment, onDeleteComment }) {
   const [showComments, setShowComments] = useState(false);
   const [commentInput, setCommentInput] = useState("");
 
+  const avatarUrl = `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(
+    post.author
+  )}&backgroundColor=4f46e5,2563eb,0891b2,7c3aed,e11d48`;
+
   const comments = post.comments || [];
 
   function handleCommentSubmit(e) {
@@ -21,9 +25,20 @@ function PostCard({ post, onLike, onAddComment, onDeleteComment }) {
   return (
     <article className="post-card">
       <div className="post-meta">
-        <div className="post-author-wrap">
-          <strong>{post.author}</strong>
-          {post.topic && <span className="post-topic">#{post.topic}</span>}
+        <div className="post-author-wrap post-author-row">
+          <img
+            src={post.avatar || avatarUrl}
+            alt={post.author}
+            className="post-avatar"
+            loading="lazy"
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
+          />
+          <div>
+            <strong>{post.author}</strong>
+            {post.topic && <span className="post-topic">#{post.topic}</span>}
+          </div>
         </div>
         <span>{post.time}</span>
       </div>
@@ -42,6 +57,27 @@ function PostCard({ post, onLike, onAddComment, onDeleteComment }) {
         >
           {expanded ? "Thu gọn" : "Xem thêm"}
         </button>
+      )}
+
+      {post.image && (
+        <div className="post-image-wrap">
+          <img
+            src={post.image}
+            alt={`Ảnh minh họa bài của ${post.author}`}
+            className="post-image"
+            loading="lazy"
+            onError={(e) => {
+              e.currentTarget.parentElement.style.display = "none";
+            }}
+          />
+        </div>
+      )}
+
+      {post.location && (
+        <p className="post-location">
+          Có vị trí đính kèm ({post.location.lat.toFixed(5)},{" "}
+          {post.location.lng.toFixed(5)})
+        </p>
       )}
 
       <div className="post-actions">

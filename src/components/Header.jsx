@@ -1,9 +1,12 @@
-// src/components/Header.jsx
+import Logo from "./Logo";
+
 function Header() {
   return (
-    <header className="header">
-      <h1>Letters Social Mini</h1>
-      <p>Bảng tin lớp Ứng dụng Web</p>
+    <header className="header header-compact">
+      <div className="brand">
+        <Logo size={28} />
+        <h1>Letters Social Mini</h1>
+      </div>
     </header>
   );
 }
